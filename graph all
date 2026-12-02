@@ -224,68 +224,102 @@ Graph:
                 3. Visit its neighbors and update their distances if a shorter path is found (relaxation).
                 4. Repeat until the priority queue is empty.
             Code:
-                #include <bits/stdc++.h>
-                using namespace std;
-
-                using ll = long long;
-                const ll INF = 4e18;
-
-                vector<ll> dijkstra(int n,
-                    vector<vector<pair<int,ll>>>& adj, int src) {
-
-                    vector<ll> dist(n + 1, INF);
-
-                    priority_queue<
-                        pair<ll,int>,
-                        vector<pair<ll,int>>,
-                        greater<pair<ll,int>>
-                    > pq;
-
-                    dist[src] = 0;
-                    pq.push({0, src});
-
-                    while (!pq.empty()) {
-                        auto [d, u] = pq.top();
-                        pq.pop();
-
-                        if (d != dist[u]) continue;
-
-                        for (auto [v, w] : adj[u]) {
-                            if (dist[v] > d + w) {
-                                dist[v] = d + w;
-                                pq.push({dist[v], v});
-                            }
+                
+            #include <bits/stdc++.h>
+            using namespace std;
+            
+            using ll = long long;
+            const ll INF = 4e18;
+            
+            vector<ll> dijkstra(int n,
+                vector<vector<pair<int,ll>>>& adj, int src,
+                vector<int>& parent) {
+            
+                vector<ll> dist(n + 1, INF);
+            
+                priority_queue<
+                    pair<ll,int>,
+                    vector<pair<ll,int>>,
+                    greater<pair<ll,int>>
+                > pq;
+            
+                dist[src] = 0;
+                pq.push({0, src});
+            
+                parent.assign(n + 1, -1); // ADDED
+            
+                while (!pq.empty()) {
+                    auto [d, u] = pq.top();
+                    pq.pop();
+            
+                    if (d != dist[u]) continue;
+            
+                    for (auto [v, w] : adj[u]) {
+                        if (dist[v] > d + w) {
+                            dist[v] = d + w;
+            
+                            parent[v] = u; // ADDED
+            
+                            pq.push({dist[v], v});
                         }
                     }
-
-                    return dist;
                 }
-
-                int main() {
-                    int n, m;
-                    cin >> n >> m;
-
-                    vector<vector<pair<int,ll>>> adj(n + 1);
-
-                    for (int i = 0; i < m; i++) {
-                        int u, v;
-                        ll w;
-                        cin >> u >> v >> w;
-
-                        adj[u].push_back({v, w});
-                        adj[v].push_back({u, w}); // Undirected graph
-                    }
-
-                    int src;
-                    cin >> src;
-
-                    vector<ll> dist = dijkstra(n, adj, src);
-
-                    for (int i = 1; i <= n; i++) {
-                        if (dist[i] == INF) cout << -1 << ' ';
-                        else cout << dist[i] << ' ';
-                    }
+            
+                return dist;
+            }
+            
+            int main() {
+                int n, m;
+                cin >> n >> m;
+            
+                vector<vector<pair<int,ll>>> adj(n + 1);
+            
+                for (int i = 0; i < m; i++) {
+                    int u, v;
+                    ll w;
+                    cin >> u >> v >> w;
+            
+                    adj[u].push_back({v, w});
+                    adj[v].push_back({u, w}); // Undirected graph
                 }
+            
+                int src;
+                cin >> src;
+            
+                vector<int> parent; // ADDED
+            
+                vector<ll> dist = dijkstra(n, adj, src, parent);
+            
+                for (int i = 1; i <= n; i++) {
+                    if (dist[i] == INF) {
+                        cout << -1 << '\n';
+                        continue;
+                    }
+            
+                    cout << "Distance: " << dist[i] << '\n';
+            
+                    // ADDED: Print shortest path
+                    vector<int> path;
+            
+                    int cur = i;
+            
+                    while (cur != -1) {
+                        path.push_back(cur);
+                        cur = parent[cur];
+                    }
+            
+                    reverse(path.begin(), path.end());
+            
+                    cout << "Path: ";
+            
+                    for (auto x : path) {
+                        cout << x << " ";
+                    }
+            
+                    cout << '\n';
+                }
+            }
+
         Floyd–Warshall:  0(n^3)
             Algorithm finds the shortest distance between every pair of nodes in a weighted graph.
             Unlike Dijkstra, which typically starts from one source, Floyd–Warshall calculates distances for all pairs of nodes.
